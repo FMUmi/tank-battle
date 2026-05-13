@@ -25,7 +25,9 @@ const MAP_TEMPLATE = [
   [0,0,0,0,0,0,3,0,0,0,0,0,0,0,0],
 ];
 
-let map, playerTank, enemies, bullets, score, lives, level, gameState, spawnTimer, spawnCount;
+let map = MAP_TEMPLATE.map(row => [...row]);
+let playerTank = null, enemies = [], bullets = [];
+let score = 0, lives = 3, level = 1, gameState = 'start', spawnTimer = 0, spawnCount = 0;
 
 const DIRS = {
   up:    { dx: 0, dy: -1, angle: 0 },
@@ -77,10 +79,10 @@ function startLevel() {
   bullets = [];
   gameState = 'playing';
 
-  // Player starts at bottom-center
+  // Player starts at col4, row12 (confirmed open in MAP_TEMPLATE)
   playerTank = {
-    x: 5 * TILE + TILE / 2,
-    y: 13 * TILE + TILE / 2,
+    x: 4 * TILE + TILE / 2,
+    y: 12 * TILE + TILE / 2,
     dir: 'up',
     speed: 2,
     size: 30,
@@ -335,8 +337,8 @@ function updateBullets() {
         return;
       }
       // Respawn player
-      playerTank.x = 5 * TILE + TILE / 2;
-      playerTank.y = 13 * TILE + TILE / 2;
+      playerTank.x = 4 * TILE + TILE / 2;
+      playerTank.y = 12 * TILE + TILE / 2;
       playerTank.dir = 'up';
     }
   }
@@ -363,7 +365,7 @@ function loop(ts) {
   lastTime = ts;
 
   ctx.clearRect(0, 0, W, H);
-  drawMap();
+  if (map) drawMap();
 
   if (gameState === 'playing') {
     // Player input
@@ -401,7 +403,7 @@ function loop(ts) {
   }
 
   // Draw tanks
-  drawTank(playerTank);
+  if (playerTank) drawTank(playerTank);
   enemies.forEach(drawTank);
 
   // Draw bullets
